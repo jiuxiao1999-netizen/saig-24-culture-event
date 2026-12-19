@@ -30,7 +30,7 @@ const server=Bun.serve({
       }
     }
     expire()
-    if(path==="/api/health"&&method==="GET")return json({ok:true,service:"saig-24-culture-event",version:"1.1.0",ai_ready,engines,db_tables:all("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").length,events_count:all("SELECT count(*) n FROM events")[0].n,persistence:"sqlite-wal",uptime_sec:Math.floor((Date.now()-start)/1000)})
+    if(path==="/api/health"&&method==="GET")return json({ok:true,service:"saig-24-culture-event",version:"1.2.0",ai_ready,engines,db_tables:all("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").length,events_count:all("SELECT count(*) n FROM events")[0].n,persistence:"sqlite-wal",uptime_sec:Math.floor((Date.now()-start)/1000)})
     if(path==="/api/events"){
       if(method==="GET")return json(all("SELECT * FROM events ORDER BY id DESC"))
       if(method==="POST")return json(save(b,undefined,false,b.plan?undefined:await compose(b,undefined,ip)),201)
@@ -48,7 +48,7 @@ const server=Bun.serve({
       if(method==="GET"){
         if(!a)return json(e)
         if(a==="qr.svg")return svg(qrSvg(link))
-        if(a==="poster.svg")return svg(poster(e,link,t,/landscape|horizontal|1200/.test(url.search),await artwork(e,t,ip)))
+        if(a==="poster.svg")return svg(poster(e,link,t,/landscape|horizontal|1200/.test(url.search),await artwork(e,t,ip,/landscape|horizontal|1200/.test(url.search))))
         if(a==="registrations")return json(people(id))
         if(a==="reminders")return json(reminders(id))
         if(a==="audits")return json(all("SELECT * FROM privacy_audits WHERE event_id=? ORDER BY id DESC",id))

@@ -110,3 +110,15 @@ await isolated(async({file,restart})=>{
   assert.equal((await request("events/1")).registered,8)
   console.log("PASS WAL, process restarts x2, edit persistence, manual and automatic irreversible purge, no duplicate seeds")
 })
+
+import {poster} from "../backend/poster"
+for(const wide of [true,false]){
+  for(const theme of ["汉口评书与非遗茶艺夜场","黎黄陂路老建筑漫步与手绘沙龙","文化".repeat(20)]){
+    const svg=poster({theme,start_time:"2027-01-09T19:00",location:"武汉",capacity:40},"https://example.com/signup/test",0,wide)
+    const heading=svg.split('<g letter-spacing="3">')[1].split('</g>')[0].replace(/<[^>]*>/g,"")
+    assert.equal(heading,theme)
+    assert.match(svg,/preserveAspectRatio="xMidYMid slice"/)
+    assert.doesNotMatch(svg,/定位[：:]|亮点[：:]/)
+  }
+}
+console.log("PASS full-bleed offline posters and unabridged titles")

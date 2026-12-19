@@ -78,28 +78,45 @@ export function scene(t:number){
 function text(str:string,x:number,y:number,size:number,color:string,bold=false){
   return `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${bold?700:500}" font-family="${bold?'Songti SC, STSong, serif':'PingFang SC, sans-serif'}">${esc(str)}</text>`
 }
-function lines(str:string,x:number,y:number,width:number,size:number,color:string,bold=false){
-  const chars=Array.from(str),n=str.indexOf("与")>chars.length*.4 && str.indexOf("与")<chars.length*.72?str.indexOf("与"):Math.ceil(chars.length/2)
-  const font=Math.min(size,Math.floor(width/Math.max(n,chars.length-n)))
-  if(chars.length*size<=width)return text(str,x,y,size,color,bold)
-  return text(chars.slice(0,n).join(""),x,y,font,color,bold)+text(chars.slice(n).join(""),x,y+font*1.24,font,color,bold)
-}
 export function poster(e:any,url:string,t:number,wide:boolean,bg=""){
-  const [paper,red,,ink,,gold]=inks[t],fg=t===2?gold:ink
   const [w,h]=wide?[1200,675]:[1080,1920]
-  const art=bg?`<defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="${paper}"/><stop offset=".17" stop-color="${paper}" stop-opacity="0"/><stop offset=".82" stop-color="${paper}" stop-opacity="0"/><stop offset="1" stop-color="${paper}"/></linearGradient></defs><g transform="translate(${wide?"510 172":"0 498"})"><image width="${wide?690:1080}" height="${wide?465:650}" href="data:${bg}" preserveAspectRatio="xMidYMid slice"/><rect width="${wide?690:1080}" height="${wide?465:650}" fill="url(#fade)"/></g>`:scene(t).replace('width="1000" height="530"',wide?'x="510" y="150" width="690" height="366"':'y="536" width="1080" height="573"')
-  const info=e.plan.highlights.slice(0,3).flat()
+  const gold=["#ffdfa0","#ffd299","#ffdf89"][t],white="#fffaf0"
+  const art=bg?`<image x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" href="data:${bg}"/>`:
+    scene(t).replace('width="1000" height="530"',`width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"`).replace(inks[t][0],"#172335")
+  const title=e.theme.replace(/^.{1,20}办一场(?=.{5,})/,"")
+  const chars=Array.from<string>(title),max=wide?9:11
+  const rows=chars.length<=max?1:chars.length<=max*2?2:3
+  const br=title.indexOf("与")
+  const n=rows===2&&br>=chars.length*.35&&br<=max&&chars.length-br<=max?br:Math.ceil(chars.length/rows)
+  const size=Math.min(rows===3?(wide?56:72):wide?72:86,Math.floor((wide?640:940)/Math.max(n,chars.length-(rows-1)*n))-3)
+  const x=wide?52:68,y=wide?168:195,step=Math.min(size*1.18,rows===3?wide?65:83:105)
+  const heading=repeat(rows,i=>text(chars.slice(i*n,i===rows-1?undefined:(i+1)*n).join(""),x,y+i*step,size,white,true))
+  const [line,a,b]=/手绘|建筑/.test(title)?["沿着砖墙的光影，画下街巷的记忆","建筑漫步","手绘沙龙"]:
+    /评书.*茶艺/.test(title)?["听一段旧事，品一盏新茶","汉口评书","非遗茶艺"]:["相约现场，遇见城市的另一面","文化体验","现场交流"]
+  function pill(s:string,left:number,top:number,width:number,font=24,solid=false){
+    return `<rect x="${left}" y="${top}" width="${width}" height="48" rx="24" fill="${solid?gold:"#11151a"}" fill-opacity="${solid?1:.64}" stroke="${gold}" stroke-opacity=".52"/><g text-anchor="middle">${text(s,left+width/2,top+32,font,solid?"#171519":white)}</g>`
+  }
+  const date=e.start_time.slice(0,16).replace("T","　").replaceAll("-",".")
+  const qx=wide?974:792,qy=wide?406:1550
+  const glass=(left:number,top:number,width:number,height:number)=>`<rect x="${left}" y="${top}" width="${width}" height="${height}" rx="24" fill="#0a0c11" fill-opacity=".72" stroke="${gold}" stroke-opacity=".52" style="backdrop-filter:blur(18px)"/>`
+  const location=Array.from<string>(e.location)
+  const place=repeat(location.length>24?2:1,i=>text(location.slice(i*25,i*25+25).join(""),wide?76:104,(wide?494:1664)+i*28,Math.min(wide?26:33,Math.floor(595/Math.min(25,location.length))),white))
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-  <rect width="${w}" height="${h}" fill="${paper}"/>
-  <desc>AI 辅助生成 · 仅用于本次活动宣传</desc>
-  ${art}
-  ${text("墨以文化    /    江岸文化现场",wide?48:72,wide?65:124,wide?24:37,red,true)}
-  ${lines(e.theme,wide?48:68,wide?152:285,wide?1090:938,wide?54:90,fg,true)}
-  ${text(e.start_time.replace("T","   "),wide?48:72,wide?272:488,wide?29:45,red,true)}
-  ${lines(e.location,wide?48:72,wide?315:1190,wide?444:938,wide?22:39,fg)}
-  ${info.map((s,i)=>text("0"+(i+1)+"   "+s,wide?48:72,(wide?398:1335)+i*(wide?36:65),Math.min(wide?20:35,Math.floor((wide?450:930)/(s.length+4))),fg)).join("")}
-  ${qr(url,wide?966:682,wide?441:1518,wide?207:315)}
-  ${text("扫码报名   /   "+e.capacity+" 席",wide?49:72,wide?562:1650,wide?26:48,red,true)}
-  ${text("AI 辅助生成",wide?1050:810,wide?669:1890,wide?17:30,fg)}
+  <defs><linearGradient id="shade" x2="${wide?1:0}" y2="${wide?0:1}" stop-color="#0c0a09">
+  <stop stop-color="#0c0a09" stop-opacity=".78"/>
+  ${wide?'<stop offset=".36" stop-color="#0c0a09" stop-opacity=".59"/><stop offset=".69" stop-color="#0c0a09" stop-opacity="0"/>':'<stop offset=".26" stop-color="#0c0a09" stop-opacity="0"/><stop offset=".70" stop-color="#0c0a09" stop-opacity="0"/><stop offset="1" stop-color="#0c0a09" stop-opacity=".78"/>'}
+  </linearGradient><filter id="shadow" x="-10%" y="-25%" width="120%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-opacity=".72"/></filter></defs>
+  ${art}<rect width="${w}" height="${h}" fill="url(#shade)"/>
+  ${text("MOYI CULTURE   ·   墨以文化特别呈现",x,wide?63:83,wide?20:26,gold)}
+  <path d="M${wide?420:552} ${wide?56:74}H${wide?552:901}" stroke="${gold}" stroke-opacity=".8"/>
+  ${text(date.slice(0,4),wide?572:934,wide?63:83,wide?21:28,gold)}
+  <g filter="url(#shadow)"><g letter-spacing="3">${heading}</g>${text(line,x+3,y+(rows-1)*step+(wide?55:64),wide?26:32,white)}</g>
+  ${wide?glass(52,392,654,156)+glass(958,391,216,258):glass(58,1510,964,308)}
+  ${text(date,wide?76:104,wide?448:1600,wide?37:49,gold,true)}${place}
+  ${repeat(3,i=>pill(["限量 "+e.capacity+" 席",a,b][i],(wide?52:104)+i*202,wide?571:1730,184,23,!i))}
+  <rect x="${qx}" y="${qy}" width="184" height="184" rx="16" fill="white"/>
+  ${qr(url,qx+2,qy+2,180).replace('<rect width="45" height="45" fill="white"/>','')}
+  <g text-anchor="middle">${text("扫码立即报名",qx+92,qy+222,24,white)}</g>
+  ${pill("AI 辅助生成",wide?1014:850,wide?27:1842,168,21)}
   </svg>`
 }

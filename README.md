@@ -1,10 +1,10 @@
-# 墨以文化 · 江岸活动工作台 v1.1.0
+# 墨以文化 · 江岸活动工作台 v1.2.0
 
 SAIG #24 · T04 文化活动策划和报名助手。面向武汉江岸的小型文化活动，主办方从一份活动信息生成执行表、预算、宣传文案、海报和报名入口，活动后回收匿名反馈与小结。
 
 - 线上演示 <https://culture.wcy0926lzy.com/>
 - 公开仓库 <https://github.com/jiuxiao1999-netizen/saig-24-culture-event>
-- [样例报名页](https://culture.wcy0926lzy.com/signup/ja-9a91d150) · [v1.1.0 下载](https://github.com/jiuxiao1999-netizen/saig-24-culture-event/releases/tag/v1.1.0)
+- [样例报名页](https://culture.wcy0926lzy.com/signup/ja-9a91d150) · [v1.2.0 下载](https://github.com/jiuxiao1999-netizen/saig-24-culture-event/releases/tag/v1.2.0)
 - [一页交付说明](deliverables/ONE_PAGE_GUIDE.md) · [五分钟讲稿](deliverables/DEMO_SCRIPT_5MIN.md) · [更新记录](CHANGELOG.md)
 
 ## 本地启动
@@ -49,7 +49,7 @@ SQLite 共 7 表，使用 WAL、外键和 secure_delete。活动为数据隔离�
 |---|---|
 | GET /api/health · GET/POST /api/events | 健康检查、列表、新建 |
 | GET/PATCH /api/events/:id · POST /regenerate | 详情、微调保存、重新策划 |
-| GET /qr.svg · GET /poster.svg?template=2&orientation=landscape | 报名二维码与海报。模板 0 砖红、1 青绿、2 夜景，默认竖版 |
+| GET /qr.svg · GET /poster.svg?template=2&orientation=landscape | 报名二维码与海报。模板 0 美术馆特展、1 汉口复古电影、2 新中式摩登，默认竖版 |
 | GET /registrations · GET /reminders · POST /reminders/send-due | 脱敏名单、队列、提前模拟发送所有待发提醒 |
 | POST /summary · GET /summary.md | 实时小结与 Markdown 下载 |
 | POST /purge-privacy · GET /audits | 结束活动并匿名化、审计记录 |

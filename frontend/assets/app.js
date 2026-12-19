@@ -121,7 +121,7 @@ function poster(){
   const src=`/api/${base()}/poster.svg?template=${template}&orientation=${wide?"landscape":"portrait"}`
   panel.innerHTML=`<div class="studio"><article>
    <h2>海报工坊</h2><p class="hint" id="drawing">${dual?"正在用 Nano Banana 3 绘制主视觉海报…":"正在排版…"}</p><h4>选用画风</h4>
-   ${["汉口租界 · 砖红暖金","黎黄陂路 · 青绿水彩","长江夜景 · 鎏金墨韵"].map((title,i)=>`<button class="swatch" aria-pressed="${i===template}" data-t="${i}"><img src="/assets/${i}.jpg" alt="">${title}</button>`).join("")}
+   ${["美术馆特展 · 东方雅韵","汉口复古 · 胶片电影","新中式摩登 · 艺术季"].map((title,i)=>`<button class="swatch" aria-pressed="${i===template}" data-t="${i}"><img src="/assets/${i}.jpg" alt="">${title}</button>`).join("")}
    <h4>画幅</h4><div class="actions"><button id="v" aria-pressed="${!wide}">竖版 1080×1920</button><button id="h" aria-pressed="${wide}">横版 1200×675</button></div>
    <h4>导出高清海报</h4><div class="actions">${btn("png",icon("down")+"下载 PNG",true)}<a class="button" download="moyi.svg" href="${src}">${icon("down")}下载 SVG</a></div>
    <p class="hint">二维码指向本活动报名页。AI 辅助生成 · 仅用于本次活动宣传</p></article>

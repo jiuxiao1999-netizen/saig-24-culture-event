@@ -40,13 +40,14 @@ export async function compose(b:any,prev:any,ip:string){
  }catch{}
 }
 const active=new Map<string,Promise<string>>()
-export async function artwork(e:any,t:number,ip:string){
+export async function artwork(e:any,t:number,ip:string,wide=false){
  const preset=import.meta.dir+"/presets/"+t+".jpg"
  const dir=dirname(env.DB_PATH||"./data/culture.db")+"/poster-cache"
- const key=String(e.id)+"-"+t+"-"+Bun.hash(e.theme+e.location)
+ const ratio=wide?"16:9":"9:16"
+ const key="event_"+e.id+"_s"+t+"_"+ratio.replace(":","x")+"_v2_"+Bun.hash(e.theme+e.location)
  const path=dir+"/"+key
  try{
- if(e.theme==="黎黄陂路老建筑漫步与手绘沙龙"&&await Bun.file(preset).exists())return "image/jpeg;base64,"+Buffer.from(await Bun.file(preset).arrayBuffer()).toString("base64")
+ if(!wide&&e.theme==="黎黄陂路老建筑漫步与手绘沙龙"&&await Bun.file(preset).exists())return "image/jpeg;base64,"+Buffer.from(await Bun.file(preset).arrayBuffer()).toString("base64")
  if(active.has(key))return active.get(key)!
  if(await Bun.file(path).exists())return await Bun.file(path).text()
  if(!ai_ready.image)return ""
@@ -55,8 +56,10 @@ export async function artwork(e:any,t:number,ip:string){
  for(let i=0;i<2;i++)try{
  if(i)await Bun.sleep(1500)
  if(!allowed(ip))break
- const prompt="博物馆文化沙龙商业插画，无任何文字、乱码、招牌、二维码。方形构图，主体居中，底部柔和暗色或米色留白。"+["砖红暖金复古木刻","青绿水彩宣纸","深蓝鎏金月夜装饰艺术"][t]+"，主题和地点："+e.theme+"，"+e.location
- const data=await request((env.GEMINI_BASE_URL||"https://gapi.wcy0926lzy.com").replace(/\/$/,"")+"/v1beta/models/"+engines.image+":generateContent",{"x-goog-api-key":env.GEMINI_API_KEY},{contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{responseModalities:["TEXT","IMAGE"]}},45000)
+ const prompt=(wide?"Horizontal 16:9 widescreen full-bleed commercial cinema/exhibition banner. Subject right, deep shadows left. ":"Vertical 9:16 portrait full-bleed commercial cultural poster. Subject centered, naturally dark top and bottom. ")+
+ ["Museum special exhibition, meticulous Chinese gongbi mineral pigments, warm cinematic light, fine antique gold filigree","Retro Hankou cinema photography, dramatic depth, warm amber and teal neon, 35mm film halation","Modern Chinese art festival, bold saturated color contrast, sculptural architectural geometry"][t]+
+ ". Edge-to-edge art only. No letters, writing, signage, logos, borders or QR codes. Subject and setting: "+e.theme+"，"+e.location
+ const data=await request((env.GEMINI_BASE_URL||"https://gapi.wcy0926lzy.com").replace(/\/$/,"")+"/v1beta/models/"+engines.image+":generateContent",{"x-goog-api-key":env.GEMINI_API_KEY},{contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{...(i?{}:{imageConfig:{aspectRatio:ratio}}),responseModalities:["TEXT","IMAGE"]}},45000)
  const img=data.candidates[0].content.parts.find(x=>x.inlineData?.data).inlineData
  const bytes=Buffer.from(img.data,"base64")
  if(bytes.length<1024)throw Error()
