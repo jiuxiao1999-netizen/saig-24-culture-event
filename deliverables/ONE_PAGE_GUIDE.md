@@ -1,5 +1,5 @@
 # 墨以文化 · 文化活动策划和报名助手
-SAIG #24　/　T04　　武汉江岸　　v1.0.0
+SAIG #24　/　T04　　武汉江岸　　v1.1.0
 
 ## 体验黎黄陂路老建筑漫步与手绘沙龙
 主办方工作台　https://culture.wcy0926lzy.com/
@@ -18,6 +18,6 @@ SAIG #24　/　T04　　武汉江岸　　v1.0.0
 
 ## 本地复现与验收
 安装 Bun，在项目根目录运行 `./start.sh`，打开 http://127.0.0.1:8764/ 。按 Ctrl+C 停止，端口空闲后运行 `bun tests/test_api.ts`。
-独立黑盒复验 100/100 PASS　·　报名隐私 PASS　·　工程新规 7/7 PASS
-成绩适用于本地演示和指定样例。源码与发布包见
-https://github.com/jiuxiao1999-netizen/saig-24-culture-event/releases/tag/v1.0.0
+DeepSeek 定制策划与四平台文案，Nano Banana 3 绘制主视觉。未配置模型、限流或服务异常时自动回退本地规则和矢量海报。
+源码与发布包见
+https://github.com/jiuxiao1999-netizen/saig-24-culture-event/releases/tag/v1.1.0

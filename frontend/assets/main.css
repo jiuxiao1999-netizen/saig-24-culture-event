@@ -34,8 +34,8 @@ h4{margin:18px 0 8px}
 p{margin:10px 0}
 small,.hint,.meta,.row>span,footer{font-size:14px;color:var(--muted)}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:var(--hero);margin-top:28px;border-radius:18px;border:1px solid var(--line)}
-.illustration{position:absolute;inset:0 0 0 auto;width:55%;z-index:-1;background:url(/assets/scene.svg) right center / cover no-repeat;mask-image:linear-gradient(to right,transparent,#000 36%)}
-[data-theme=dark] .illustration{background-image:url(/assets/scene.svg?template=2)}
+.illustration{position:absolute;inset:0 0 0 auto;width:55%;z-index:-1;background:url(/assets/0.jpg) right center / cover no-repeat;mask-image:linear-gradient(to right,transparent,#000 36%)}
+[data-theme=dark] .illustration{background-image:url(/assets/2.jpg)}
 .heroText{padding:34px 38px;width:62%}
 .meta{font-size:14px;font-weight:550;gap:16px}
 .status{display:inline-flex;align-items:center;gap:7px;border-radius:6px;color:var(--sage);background:var(--tint);padding:3px 11px;font-size:14px}
@@ -192,3 +192,5 @@ h1{text-wrap:balance}
 #expenses input{max-width:108px}
 .highlight{display:flex;gap:14px;padding-block:3px}
 .highlight strong{color:var(--red);font-variant-numeric:tabular-nums}
+
+.illustration,.public .illustration{background-position:center 48%}

@@ -25,7 +25,7 @@ function toast(s){
   timer=setTimeout(()=>el.hidden=true,3400)
 }
 async function api(path,method="GET",body){
-  const res=await fetch("/api/"+path,{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+  const res=await fetch("/api/"+path,{method,signal:AbortSignal.timeout(95000),headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
   const data=await res.json()
   if(!res.ok)throw new Error(data.error)
   return data

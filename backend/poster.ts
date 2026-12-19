@@ -84,13 +84,14 @@ function lines(str:string,x:number,y:number,width:number,size:number,color:strin
   if(chars.length*size<=width)return text(str,x,y,size,color,bold)
   return text(chars.slice(0,n).join(""),x,y,font,color,bold)+text(chars.slice(n).join(""),x,y+font*1.24,font,color,bold)
 }
-export function poster(e:any,url:string,t:number,wide:boolean){
+export function poster(e:any,url:string,t:number,wide:boolean,bg=""){
   const [paper,red,,ink,,gold]=inks[t],fg=t===2?gold:ink
   const [w,h]=wide?[1200,675]:[1080,1920]
-  const art=scene(t).replace('width="1000" height="530"',wide?'x="510" y="150" width="690" height="366"':'y="536" width="1080" height="573"')
+  const art=bg?`<defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="${paper}"/><stop offset=".17" stop-color="${paper}" stop-opacity="0"/><stop offset=".82" stop-color="${paper}" stop-opacity="0"/><stop offset="1" stop-color="${paper}"/></linearGradient></defs><g transform="translate(${wide?"510 172":"0 498"})"><image width="${wide?690:1080}" height="${wide?465:650}" href="data:${bg}" preserveAspectRatio="xMidYMid slice"/><rect width="${wide?690:1080}" height="${wide?465:650}" fill="url(#fade)"/></g>`:scene(t).replace('width="1000" height="530"',wide?'x="510" y="150" width="690" height="366"':'y="536" width="1080" height="573"')
   const info=e.plan.highlights.slice(0,3).flat()
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
   <rect width="${w}" height="${h}" fill="${paper}"/>
+  <desc>AI 辅助生成 · 仅用于本次活动宣传</desc>
   ${art}
   ${text("墨以文化    /    江岸文化现场",wide?48:72,wide?65:124,wide?24:37,red,true)}
   ${lines(e.theme,wide?48:68,wide?152:285,wide?1090:938,wide?54:90,fg,true)}
@@ -99,6 +100,6 @@ export function poster(e:any,url:string,t:number,wide:boolean){
   ${info.map((s,i)=>text("0"+(i+1)+"   "+s,wide?48:72,(wide?398:1335)+i*(wide?36:65),Math.min(wide?20:35,Math.floor((wide?450:930)/(s.length+4))),fg)).join("")}
   ${qr(url,wide?966:682,wide?441:1518,wide?207:315)}
   ${text("扫码报名   /   "+e.capacity+" 席",wide?49:72,wide?562:1650,wide?26:48,red,true)}
-  ${text("AI 辅助生成 · 仅用于本次活动宣传",wide?49:72,wide?625:1813,wide?18:30,fg)}
+  ${text("AI 辅助生成",wide?1050:810,wide?669:1890,wide?17:30,fg)}
   </svg>`
 }

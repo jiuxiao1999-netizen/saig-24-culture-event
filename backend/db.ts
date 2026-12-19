@@ -38,6 +38,8 @@ export function get(key:number|string,publicView=false) {
   const [e]=all("SELECT * FROM events WHERE "+(typeof key==="number"?"id":"slug")+"=?",key)
   check(e,"活动不存在",404)
   e.plan=Object.fromEntries(all("SELECT * FROM plan_items WHERE event_id=?",e.id).map(r=>[r.section,JSON.parse(r.content)]))
+  e.ai_engine=e.plan.ai_engine||"offline-rules"
+  delete e.plan.ai_engine
   e.expenses=e.plan.expenses??null
   delete e.plan.expenses
   e.registered=all("SELECT count(*) n FROM registrations WHERE event_id=?",e.id)[0].n
@@ -51,7 +53,7 @@ export function get(key:number|string,publicView=false) {
   return e
 }
 function due(e:any,h:number){return new Date(startMs(e)-h*3600000).toISOString()}
-export const save=db.transaction((b:any,id?:number,regen=false)=>{
+export const save=db.transaction((b:any,id?:number,regen=false,ai?:any)=>{
   const prev=id?get(id):undefined
   if(prev && !regen && Object.hasOwn(b,"expenses")){
     check(Object.keys(b).length===1 && Array.isArray(b.expenses) && b.expenses.length===prev.plan.budget.length,"请逐项填写实支")
@@ -65,7 +67,7 @@ export const save=db.transaction((b:any,id?:number,regen=false)=>{
   check(startMs(e)+10800000>Date.now(),"活动结束时间已过")
   check(e.capacity>=(prev?.registered||0),"人数不能低于已报名人数")
   const changed=prev && Object.entries(e).some(([k,v])=>prev[k]!==v)
-  const plan=!regen && b.plan?validate(b.plan,e):!regen && prev && !changed?prev.plan:generate(e)
+  const plan=ai?ai.plan:!regen && b.plan?validate(b.plan,e):!regen && prev && !changed?prev.plan:generate(e)
   if(prev?.expenses) {
     check(prev.expenses.reduce((a,b)=>a+b,0)<=e.budget_limit,"新预算不能低于已登记的实支")
     check(JSON.stringify(plan.budget.map(r=>r[0]))===JSON.stringify(prev.plan.budget.map(r=>r[0])),"已登记实支，请保留原预算科目")
@@ -78,7 +80,8 @@ export const save=db.transaction((b:any,id?:number,regen=false)=>{
     for(const h of [24,2])run("UPDATE reminders SET due_at=? WHERE stage=? AND status='pending' AND registration_id IN (SELECT id FROM registrations WHERE event_id=?)",due(e,h),h+"h",id)
   }
   for(const [section,rows] of Object.entries(plan))run("INSERT OR REPLACE INTO plan_items VALUES(?,?,?)",id,section,JSON.stringify(rows))
-  const hits=adHits(b,!regen)
+  run("INSERT OR REPLACE INTO plan_items VALUES(?,?,?)",id,"ai_engine",JSON.stringify(ai?"deepseek-chat":prev&&!changed&&!regen?prev.ai_engine:"offline-rules"))
+  const hits=adHits(b,!regen)+(ai?.hits||0)
   run("INSERT INTO ad_law_checks(event_id,replaced) VALUES(?,?)",id,hits)
   audit(id,"ad_check",`宣传用语检查通过，替换 ${hits} 处`)
   return get(id)

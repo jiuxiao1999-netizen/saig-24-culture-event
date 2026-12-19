@@ -1,3 +1,8 @@
+let dual=false
+api("health").then(h=>{
+ dual=h.ai_ready?.llm&&h.ai_ready?.image
+ $(".subtitle").textContent=dual?"DeepSeek + Nano Banana 3 · 双 AI 就绪":"离线规则模式"
+}).catch(()=>{})
 let e,page="plan",template=0,wide=false,editing=false,revision=0
 const labels={plan:"活动策划",copy:"宣传文案",poster:"海报工坊",people:"报名提醒",summary:"活动小结"}
 const panel=$("#panel")
@@ -9,7 +14,7 @@ const row=(title,actions="")=>`<div class="row"><h2>${title}</h2><div class="act
 const view=(title,body)=>`<article><h3>${title}</h3>${body}</article>`
 async function load(id,tab="plan"){
   const list=await api("events")
-  e=await api("events/"+(list.find(item=>item.id===Number(id))?.id||list[0].id))
+  e=await api("events/"+(list.find(item=>item.id===Number(id))?.id||list.find(item=>item.id===1&&!item.purged_at)?.id||list[0].id))
   localStorage.setItem("moyi-event",e.id)
   $("#events").innerHTML=list.map(item=>`<option value="${item.id}" ${item.id===e.id?"selected":""}>${html(item.theme)}</option>`).join("")
   intro(e,`<div class="actions">${btn("invite",icon("qr")+"报名入口",true)}${e.purged_at?"":btn("editEvent",icon("edit")+"编辑活动")}</div>`)
@@ -54,11 +59,15 @@ function eventForm(edit){
   }))
   f.onsubmit=guard(async ev=>{
     ev.preventDefault()
-    const saved=await api(edit?base()+"/regenerate":"events","POST",Object.fromEntries(new FormData(f)))
+    const button=f.querySelector("button"),before=button.textContent
+    button.disabled=true
+    button.textContent=dual?"正在由 DeepSeek 定制方案…":"正在生成…"
+    let saved
+    try{saved=await api(edit?base()+"/regenerate":"events","POST",Object.fromEntries(new FormData(f)))}finally{button.disabled=false;button.textContent=before}
     $("dialog").close()
     template=/诗|灯/.test(saved.theme)?2:0
     await load(saved.id)
-    toast(saved.replaced?`已替换 ${saved.replaced} 处宣传用语`:"策划案已生成并保存")
+    toast(saved.replaced?`已替换 ${saved.replaced} 处宣传用语`:saved.ai_engine==="deepseek-chat"?"DeepSeek 定制方案已保存":"离线规则方案已保存")
   })
 }
 const titles={schedule:"执行时间表",budget:"预算分配",materials:"物料清单",roles:"人员分工",risks:"风险预案",highlights:"活动亮点",copy:"宣传文案"}
@@ -111,12 +120,13 @@ function copyPanel(){
 function poster(){
   const src=`/api/${base()}/poster.svg?template=${template}&orientation=${wide?"landscape":"portrait"}`
   panel.innerHTML=`<div class="studio"><article>
-   <h2>海报工坊</h2><h4>选用画风</h4>
-   ${["汉口租界 · 砖红暖金","黎黄陂路 · 青绿水彩","长江夜景 · 鎏金墨韵"].map((title,i)=>`<button class="swatch" aria-pressed="${i===template}" data-t="${i}"><img src="/assets/scene.svg?template=${i}" alt="">${title}</button>`).join("")}
+   <h2>海报工坊</h2><p class="hint" id="drawing">${dual?"正在用 Nano Banana 3 绘制主视觉海报…":"正在排版…"}</p><h4>选用画风</h4>
+   ${["汉口租界 · 砖红暖金","黎黄陂路 · 青绿水彩","长江夜景 · 鎏金墨韵"].map((title,i)=>`<button class="swatch" aria-pressed="${i===template}" data-t="${i}"><img src="/assets/${i}.jpg" alt="">${title}</button>`).join("")}
    <h4>画幅</h4><div class="actions"><button id="v" aria-pressed="${!wide}">竖版 1080×1920</button><button id="h" aria-pressed="${wide}">横版 1200×675</button></div>
    <h4>导出高清海报</h4><div class="actions">${btn("png",icon("down")+"下载 PNG",true)}<a class="button" download="moyi.svg" href="${src}">${icon("down")}下载 SVG</a></div>
    <p class="hint">二维码指向本活动报名页。AI 辅助生成 · 仅用于本次活动宣传</p></article>
    <div class="preview"><img alt="海报预览" id="proof" src="${src}"></div></div>`
+  const drawing=$("#drawing");$("#proof").decode().then(()=>drawing.hidden=true).catch(()=>drawing.textContent="加载失败，请重新选择画风")
   $$("[data-t]").forEach(el=>el.onclick=()=>{template=+el.dataset.t;poster()})
   click("#v",()=>{wide=false;poster()})
   click("#h",()=>{wide=true;poster()})

@@ -10,10 +10,12 @@
 
 **公开源码**　https://github.com/jiuxiao1999-netizen/saig-24-culture-event
 
-**版本下载**　https://github.com/jiuxiao1999-netizen/saig-24-culture-event/releases/tag/v1.0.0
+**版本下载**　https://github.com/jiuxiao1999-netizen/saig-24-culture-event/releases/tag/v1.1.0
 
-**技术与协作**　Bun + SQLite 七表 + 原生网页。按任务分工，Codex 70% 开发联调，Claude 10% 体验与文案复核，Antigravity 20% 统筹验收。运行期使用本地规则，无需模型服务。
+**技术与协作**　Bun + SQLite 七表 + 原生网页。按任务分工，Codex 70% 开发联调，Claude 10% 体验与文案复核，Antigravity 20% 统筹验收。DeepSeek 定制策划与四平台文案，Nano Banana 3 绘制主视觉。未配置模型、限流或服务异常时自动回退本地规则和矢量海报。
 
-**验证**　本地演示与指定样例独立黑盒复验 100/100，策划 35、报名提醒 30、海报 20、小结说明 15。报名隐私及工程新规 7/7 通过。演示未接真实短信及主办方登录，请使用虚构资料。
+**验证**　离线接口回归通过。演示未接真实短信及主办方登录，请使用虚构资料。
 
 **附件**　deliverables 下含一页交付说明 PDF、终版截图与完整样例。安装 Bun 后运行 ./start.sh 可离线演示。
+
+**公开 ZIP**　https://github.com/jiuxiao1999-netizen/saig-24-culture-event/releases/download/v1.1.0/saig-24-v1.1.0.zip

@@ -1,10 +1,10 @@
-# 墨以文化 · 江岸活动工作台 v1.0.0
+# 墨以文化 · 江岸活动工作台 v1.1.0
 
 SAIG #24 · T04 文化活动策划和报名助手。面向武汉江岸的小型文化活动，主办方从一份活动信息生成执行表、预算、宣传文案、海报和报名入口，活动后回收匿名反馈与小结。
 
 - 线上演示 <https://culture.wcy0926lzy.com/>
 - 公开仓库 <https://github.com/jiuxiao1999-netizen/saig-24-culture-event>
-- [样例报名页](https://culture.wcy0926lzy.com/signup/ja-9a91d150) · [v1.0.0 下载](https://github.com/jiuxiao1999-netizen/saig-24-culture-event/releases/tag/v1.0.0)
+- [样例报名页](https://culture.wcy0926lzy.com/signup/ja-9a91d150) · [v1.1.0 下载](https://github.com/jiuxiao1999-netizen/saig-24-culture-event/releases/tag/v1.1.0)
 - [一页交付说明](deliverables/ONE_PAGE_GUIDE.md) · [五分钟讲稿](deliverables/DEMO_SCRIPT_5MIN.md) · [更新记录](CHANGELOG.md)
 
 ## 本地启动
@@ -17,7 +17,9 @@ SAIG #24 · T04 文化活动策划和报名助手。面向武汉江岸的小型�
 HOST=127.0.0.1 PORT=8764 DB_PATH=./data/rehearsal.db DEMO_FALLBACK=1 ./start.sh
 ```
 
-访问 <http://127.0.0.1:8764/>，Ctrl+C 停止。脚本优先使用本地工具箱，也可设 `BUN_BIN` 或从 PATH 选择 Bun。默认库为 `./data/culture.db`。空库初始化一次，已有库保留原样。所有模式均在本机计算，`DEMO_FALLBACK=1` 为默认离线演示设置。运行期间无外部字体、模型、短信、二维码服务或 CDN。
+访问 <http://127.0.0.1:8764/>，Ctrl+C 停止。脚本优先使用本地工具箱，也可设 `BUN_BIN` 或从 PATH 选择 Bun。默认库为 `./data/culture.db`。空库初始化一次，已有库保留原样。DeepSeek 定制策划与四平台文案，Nano Banana 3 绘制主视觉。未配置模型、限流或服务异常时自动回退本地规则和矢量海报。
+
+服务端通过环境注入 DEEPSEEK_API_KEY 和 GEMINI_API_KEY，可选 DEEPSEEK_BASE_URL、DEEPSEEK_MODEL、GEMINI_BASE_URL、GEMINI_IMAGE_MODEL。策划请求只发活动字段，绘图只发主题和地点。请勿在活动字段中填写个人信息。报名数据不发送给模型。两个引擎共享每 IP 每分钟 30 次、每日 300 次上限，每日计数保存在 SQLite。反向代理应覆盖真实 IP 头。预置图随包提供，其他底图按活动与画风缓存在数据库旁的 poster-cache。健康接口显示配置状态，实际策划来源见 ai_engine。
 
 空库包含「黎黄陂路老建筑漫步与手绘沙龙」，日期按初始化当日的北京时间往后 14 天。8 条虚构报名中 6 人签到、5 人评分，24 条提醒供演示。新建活动可选「吉庆街非遗汉剧夜游体验」与「汉口江滩长江诗词灯影市集」。演示销毁建议使用新活动，以免永久关闭样例。
 
