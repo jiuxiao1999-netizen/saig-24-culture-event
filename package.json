@@ -1,0 +1,11 @@
+{
+  "name": "saig-24-culture-event",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun backend/server.ts",
+    "test": "bun tests/test_api.ts",
+    "e2e": "node tests/e2e_browser.mjs"
+  }
+}
